@@ -69,7 +69,7 @@ class Comment(Base):
   __tablename__ = "comments"
   id:Mapped[int] = mapped_column(Integer, primary_key=True)
   user_id:Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
-  post_id:Mapped[int] = mapped_column(Integer, ForeignKey("posts.id", ondelete="CASCADE"))
+  post_id:Mapped[int] = mapped_column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), index=True)
   body:Mapped[str] = mapped_column(Text, nullable=False)
 
   user: Mapped["User"] = relationship(back_populates="comments")
