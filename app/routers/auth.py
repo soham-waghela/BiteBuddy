@@ -18,6 +18,8 @@ router = APIRouter()
 # REGISTRATION
 @router.get("/register")
 async def register_page(request: Request, current_user: User | None = Depends(get_current_user)):
+  if current_user:
+      return RedirectResponse(url="/", status_code=303)
   return templates.TemplateResponse(request, "register.html",{"current_user": current_user})
 
 @router.post("/register")
