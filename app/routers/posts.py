@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from app.database import get_db
 from app.deps import require_user, get_current_user
 from app.models import Post, User, Comment, Like
-from app.schemas import PostForm
+from app.schemas import PostForm, CommentForm
 from app.templating import templates
 
 
@@ -205,6 +205,7 @@ async def delete_post(
   await db.commit()
   return RedirectResponse(url="/", status_code=303)
 
+# LIKE POST
 @router.post("/posts/{post_id}/like")
 async def toggle_like(
   post_id: int,
@@ -230,3 +231,37 @@ async def toggle_like(
 
   return RedirectResponse(url=f"/posts/{post_id}", status_code=303)
 
+# COMMENT POST
+@router.post("/posts/{post_id}/comments")
+async def add_comment(
+  post_id: int,
+  body: str = Form(""),
+  current_user: User = Depends(require_user),
+  db: AsyncSession = Depends(get_db),
+):
+  post = await db.get(Post, post_id)
+
+  if not post:
+    raise HTTPException(status_code=404, detail="Recipe not found")
+  
+  try:
+    form = CommentForm(body=body)
+  except ValidationError:
+    return RedirectResponse(
+      url=f"/posts/{post_id}#comments", 
+      status_code=303
+    )
+
+  comment = Comment(
+    user_id=current_user.id, 
+    post_id=post_id, 
+    body=form.body
+  )
+
+  db.add(comment)
+  await db.commit()
+
+  return RedirectResponse(
+    url=f"/posts/{post_id}#comments", 
+    status_code=303
+  )

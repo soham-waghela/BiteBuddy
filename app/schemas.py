@@ -30,4 +30,7 @@ class PostForm(BaseModel):
   is_veg:bool
   ingredients:str = Field(min_length=1, max_length=5000)
   steps:str = Field(min_length=1, max_length=10000)
-  
+
+class CommentForm(BaseModel):
+  model_config = ConfigDict(str_strip_whitespace=True)
+  body:str = Field(min_length=1, max_length=1000)

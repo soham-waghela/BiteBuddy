@@ -65,7 +65,15 @@
   </div>
   {% endif %}
 
-  <h2>Comments</h2>
+   <h2 id="comments">Comments</h2>
+
+  {% if current_user %}
+  <form method="post" action="/posts/{{ post.id }}/comments" class="comment-form">
+    <textarea name="body" rows="3" maxlength="1000" placeholder="Write a comment..." required></textarea>
+    <button type="submit" class="btn btn-primary">Post comment</button>
+  </form>
+  {% endif %}
+
   {% for comment in comments %}
   <div class="comment">
     <p class="comment-author">{{ comment.user.username }}</p>
