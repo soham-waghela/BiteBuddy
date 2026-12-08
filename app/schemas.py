@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr,Field, field_validator, model_validator
+from pydantic import BaseModel,ConfigDict, EmailStr,Field, field_validator, model_validator
 
 class RegisterForm(BaseModel):
   username:str = Field(pattern=r"^[A-Za-z0-9_]+$", min_length=3, max_length=30)
@@ -24,4 +24,10 @@ class LoginForm(BaseModel):
   def lowercase_email(cls, value):
     return value.lower()
 
+class PostForm(BaseModel):
+  model_config = ConfigDict(str_strip_whitespace=True)
+  title:str = Field(min_length=3, max_length=150)
+  is_veg:bool
+  ingredients:str = Field(min_length=1, max_length=5000)
+  steps:str = Field(min_length=1, max_length=10000)
   
