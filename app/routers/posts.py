@@ -4,10 +4,11 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select 
 from sqlalchemy.orm import selectinload
+from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
 from app.deps import require_user, get_current_user
-from app.models import Post, User, Comment
+from app.models import Post, User, Comment, Like
 from app.schemas import PostForm
 from app.templating import templates
 
@@ -103,10 +104,16 @@ async def view_post(
     raise HTTPException(status_code=404, detail="Recipe not found")
 
   comments = sorted(post.comments, key=lambda c: c.id)
+
+  liked = current_user is not None and any(
+    like.user_id == current_user.id for like in post.likes
+  )
+  
   return templates.TemplateResponse(
     request, "post_detail.html", {
       "current_user": current_user, 
       "post": post, 
+      "liked": liked,
       "comments": comments
     }
   )
@@ -197,3 +204,29 @@ async def delete_post(
   await db.delete(post)
   await db.commit()
   return RedirectResponse(url="/", status_code=303)
+
+@router.post("/posts/{post_id}/like")
+async def toggle_like(
+  post_id: int,
+  current_user: User = Depends(require_user),
+  db: AsyncSession = Depends(get_db),
+):
+  post = await db.get(Post, post_id)
+  if not post:
+    raise HTTPException(status_code=404, detail="Recipe not found")
+
+  existing = await db.scalar(
+    select(Like).where(Like.user_id == current_user.id, Like.post_id == post_id)
+    )
+  if existing:
+    await db.delete(existing)
+    await db.commit()
+  else:
+    db.add(Like(user_id=current_user.id, post_id=post_id))
+    try:
+      await db.commit()
+    except IntegrityError:
+      await db.rollback()
+
+  return RedirectResponse(url=f"/posts/{post_id}", status_code=303)
+

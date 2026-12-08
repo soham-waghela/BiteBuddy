@@ -47,7 +47,14 @@
     </section>
   </div>
 
-  <div class="post-actions">
+    <div class="post-actions">
+    {% if current_user %}
+    <form method="post" action="/posts/{{ post.id }}/like" class="inline-form">
+      <button type="submit" class="btn like-btn {% if liked %}liked{% endif %}">
+        {{ 'Unlike' if liked else 'Like' }}
+      </button>
+    </form>
+    {% endif %}
     <span>{{ post.likes|length }} likes</span>
     <span>{{ comments|length }} comments</span>
   </div>
