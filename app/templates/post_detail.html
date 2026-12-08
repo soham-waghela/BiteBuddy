@@ -14,6 +14,15 @@
         <span class="badge badge-nonveg">Non-veg</span>
         {% endif %}
       </div>
+      {% if current_user and current_user.id == post.author_id %}
+      <div class="owner-actions">
+        <a href="/posts/{{ post.id }}/edit" class="btn">Edit</a>
+        <form method="post" action="/posts/{{ post.id }}/delete" class="inline-form"
+              onsubmit="return confirm('Delete this recipe? This cannot be undone.');">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+      {% endif %}
       <p class="post-meta">by {{ post.author.username }}</p>
     </div>
   </div>
