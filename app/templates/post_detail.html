@@ -4,6 +4,8 @@
 
 {% block content %}
 <article>
+  <div class="post-banner {{ 'strip-veg' if post.is_veg else 'strip-nonveg' }}">{{ '🥬' if post.is_veg else '🍗' }}</div>
+
   <div class="post-header">
     <div>
       <div class="post-title-row">
@@ -14,32 +16,33 @@
         <span class="badge badge-nonveg">Non-veg</span>
         {% endif %}
       </div>
-      {% if current_user and current_user.id == post.author_id %}
-      <div class="owner-actions">
-        <a href="/posts/{{ post.id }}/edit" class="btn">Edit</a>
-        <form method="post" action="/posts/{{ post.id }}/delete" class="inline-form"
-              onsubmit="return confirm('Delete this recipe? This cannot be undone.');">
-          <button type="submit" class="btn btn-danger">Delete</button>
-        </form>
-      </div>
-      {% endif %}
       <p class="post-meta">by {{ post.author.username }}</p>
     </div>
+
+    {% if current_user and current_user.id == post.author_id %}
+    <div class="owner-actions">
+      <a href="/posts/{{ post.id }}/edit" class="btn">Edit</a>
+      <form method="post" action="/posts/{{ post.id }}/delete" class="inline-form"
+            onsubmit="return confirm('Delete this recipe? This cannot be undone.');">
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+    {% endif %}
   </div>
 
   <div class="post-body">
-    <section>
+    <section class="panel">
       <h2>Ingredients</h2>
-      <ul>
+      <ul class="chips">
         {% for line in post.ingredients.splitlines() if line.strip() %}
         <li>{{ line.strip() }}</li>
         {% endfor %}
       </ul>
     </section>
 
-    <section>
+    <section class="panel">
       <h2>Steps</h2>
-      <ol>
+      <ol class="steps">
         {% for line in post.steps.splitlines() if line.strip() %}
         <li>{{ line.strip() }}</li>
         {% endfor %}
@@ -47,7 +50,7 @@
     </section>
   </div>
 
-    <div class="post-actions">
+  <div class="post-actions">
     {% if current_user %}
     <form method="post" action="/posts/{{ post.id }}/like" class="inline-form">
       <button type="submit" class="btn like-btn {% if liked %}liked{% endif %}">
@@ -65,7 +68,7 @@
   </div>
   {% endif %}
 
-   <h2 id="comments">Comments</h2>
+  <h2 id="comments">Comments</h2>
 
   {% if current_user %}
   <form method="post" action="/posts/{{ post.id }}/comments" class="comment-form">
