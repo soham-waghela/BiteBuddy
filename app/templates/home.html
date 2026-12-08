@@ -5,6 +5,25 @@
 {% block content %}
 <h1>Latest recipes</h1>
 
+<form method="get" action="/" class="filter-bar">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search recipes by name">
+  <input type="hidden" name="type" value="{{ food_type }}">
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<div class="filter-bar">
+  <a href="/?type=all&q={{ q|urlencode }}" class="pill {% if food_type == 'all' %}active{% endif %}">All</a>
+  <a href="/?type=veg&q={{ q|urlencode }}" class="pill {% if food_type == 'veg' %}active{% endif %}">Veg</a>
+  <a href="/?type=non-veg&q={{ q|urlencode }}" class="pill {% if food_type == 'non-veg' %}active{% endif %}">Non-veg</a>
+</div>
+
+{% if q or food_type != 'all' %}
+<p class="post-meta">
+  {{ total }} recipe{{ '' if total == 1 else 's' }} found.
+  <a href="/">Clear filters</a>
+</p>
+{% endif %}
+
 {% if posts %}
 <div class="post-grid">
   {% for post in posts %}
@@ -29,14 +48,17 @@
 {% if total_pages > 1 %}
 <nav class="pagination">
   {% if page > 1 %}
-  <a href="/?page={{ page - 1 }}" class="btn">Previous</a>
+  <a href="/?{{ query_string }}&page={{ page - 1 }}" class="btn">Previous</a>
   {% endif %}
   <span>Page {{ page }} of {{ total_pages }}</span>
   {% if page < total_pages %}
-  <a href="/?page={{ page + 1 }}" class="btn">Next</a>
+  <a href="/?{{ query_string }}&page={{ page + 1 }}" class="btn">Next</a>
   {% endif %}
 </nav>
 {% endif %}
+
+{% elif q or food_type != 'all' %}
+<p class="empty">No recipes match your search. <a href="/">Clear filters</a></p>
 
 {% else %}
 <p class="empty">
