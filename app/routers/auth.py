@@ -8,12 +8,17 @@ from app.models import User
 from app.schemas import RegisterForm
 from app.security import hash_password
 from app.templating import templates
+from app.config import settings
+from app.deps import COOKIE_NAME, get_current_user
+from app.schemas import LoginForm
+from app.security import verify_password, create_access_token
 
 router = APIRouter()
 
+# REGISTRATION
 @router.get("/register")
-async def register_page(request: Request):
-  return templates.TemplateResponse(request, "register.html",{})
+async def register_page(request: Request, current_user: User | None = Depends(get_current_user)):
+  return templates.TemplateResponse(request, "register.html",{"current_user": current_user})
 
 @router.post("/register")
 async def register(
@@ -68,4 +73,54 @@ async def register(
   db.add(user)
   await db.commit()
   return RedirectResponse(url="/login", status_code=303)
-    
+
+# LOGIN
+@router.get("/login")
+async def login_page(request: Request, current_user: User | None = Depends(get_current_user)):
+  if current_user:
+    return RedirectResponse(url="/", status_code=303)
+  return templates.TemplateResponse(request, "login.html", {"current_user": current_user})
+
+@router.post("/login")
+async def login(
+  request: Request,
+  email: str = Form(""),
+  password: str = Form(""),
+  db: AsyncSession = Depends(get_db)
+):
+  try:
+    form = LoginForm(email=email, password=password)
+  except ValidationError:
+    return templates.TemplateResponse(
+      request,
+      "login.html",
+      {"errors": ["Incorrect email or password"], "email": email},
+      status_code=400
+    )
+
+  user = await db.scalar(select(User).where(User.email == form.email))
+  if user is None or not verify_password(form.password, user.password_hash):
+    return templates.TemplateResponse(
+      request,
+      "login.html",
+      {"errors": ["Incorrect email or password"], "email": email},
+      status_code=400
+    )
+
+  token = create_access_token(user.id)
+  response = RedirectResponse(url="/", status_code=303)
+  response.set_cookie(
+    key=COOKIE_NAME,
+    value=token,
+    httponly=True,
+    samesite="lax",
+    max_age=settings.access_token_expire_minutes * 60
+  )
+  return response
+
+# LOGOUT
+@router.post("/logout")
+async def logout():
+  response = RedirectResponse(url="/", status_code=303)
+  response.delete_cookie(COOKIE_NAME)
+  return response
