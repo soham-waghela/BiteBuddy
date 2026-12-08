@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}BiteBuddy - Recipes{% endblock %}
+
+{% block content %}
+<h1>Latest recipes</h1>
+
+{% if posts %}
+<div class="post-grid">
+  {% for post in posts %}
+  <a href="/posts/{{ post.id }}" class="post-card">
+    <div class="post-card-top">
+      <h3>{{ post.title }}</h3>
+      {% if post.is_veg %}
+      <span class="badge badge-veg">Veg</span>
+      {% else %}
+      <span class="badge badge-nonveg">Non-veg</span>
+      {% endif %}
+    </div>
+    <p class="post-meta">by {{ post.author.username }}</p>
+    <div class="post-stats">
+      <span>{{ post.likes|length }} likes</span>
+      <span>{{ post.comments|length }} comments</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if total_pages > 1 %}
+<nav class="pagination">
+  {% if page > 1 %}
+  <a href="/?page={{ page - 1 }}" class="btn">Previous</a>
+  {% endif %}
+  <span>Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}
+  <a href="/?page={{ page + 1 }}" class="btn">Next</a>
+  {% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<p class="empty">
+  No recipes yet.
+  {% if current_user %}
+  <a href="/posts/new">Share the first one!</a>
+  {% else %}
+  <a href="/register">Join</a> and share the first one!
+  {% endif %}
+</p>
+{% endif %}
+{% endblock %}
