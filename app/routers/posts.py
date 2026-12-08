@@ -1,12 +1,16 @@
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, Request, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select 
+from sqlalchemy.orm import selectinload
+
 from app.database import get_db
-from app.deps import require_user
-from app.models import Post, User
+from app.deps import require_user, get_current_user
+from app.models import Post, User, Comment
 from app.schemas import PostForm
 from app.templating import templates
+
 
 router = APIRouter()
 
@@ -65,3 +69,29 @@ async def create_post(
   await  db.commit()
   await db.refresh(post)
   return RedirectResponse(url=f"/posts/{post.id}", status_code=303)
+
+@router.get("/posts/{post_id}")
+async def view_post(
+  request: Request,
+  post_id: int,
+  current_user: User | None = Depends(get_current_user),
+  db: AsyncSession = Depends(get_db)
+):
+  query=select(Post).where(Post.id == post_id).options(
+    selectinload(Post.author),
+    selectinload(Post.likes),
+    selectinload(Post.comments).selectinload(Comment.user)
+  )
+
+  post = await db.scalar(query)
+  if not post:
+    raise HTTPException(status_code=404, detail="Recipe not found")
+
+  comments = sorted(post.comments, key=lambda c: c.id)
+  return templates.TemplateResponse(
+    request, "post_detail.html", {
+      "current_user": current_user, 
+      "post": post, 
+      "comments": comments
+    }
+  )

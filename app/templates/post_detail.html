@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} - BiteBuddy{% endblock %}
+
+{% block content %}
+<article>
+  <div class="post-header">
+    <div>
+      <div class="post-title-row">
+        <h1>{{ post.title }}</h1>
+        {% if post.is_veg %}
+        <span class="badge badge-veg">Veg</span>
+        {% else %}
+        <span class="badge badge-nonveg">Non-veg</span>
+        {% endif %}
+      </div>
+      <p class="post-meta">by {{ post.author.username }}</p>
+    </div>
+  </div>
+
+  <div class="post-body">
+    <section>
+      <h2>Ingredients</h2>
+      <ul>
+        {% for line in post.ingredients.splitlines() if line.strip() %}
+        <li>{{ line.strip() }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Steps</h2>
+      <ol>
+        {% for line in post.steps.splitlines() if line.strip() %}
+        <li>{{ line.strip() }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <div class="post-actions">
+    <span>{{ post.likes|length }} likes</span>
+    <span>{{ comments|length }} comments</span>
+  </div>
+
+  {% if not current_user %}
+  <div class="notice">
+    <a href="/login">Log in</a> or <a href="/register">register</a> to like or comment on this recipe.
+  </div>
+  {% endif %}
+
+  <h2>Comments</h2>
+  {% for comment in comments %}
+  <div class="comment">
+    <p class="comment-author">{{ comment.user.username }}</p>
+    <p class="comment-body">{{ comment.body }}</p>
+  </div>
+  {% else %}
+  <p class="empty">No comments yet.</p>
+  {% endfor %}
+</article>
+{% endblock %}
