@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Discover recipes - BiteBuddy{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Discover recipes</h1>
+  <p>Fresh ideas from around the web, powered by spoonacular.</p>
+
+  <form method="get" action="/discover" class="hero-search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Try paneer, biryani or dosa">
+    <input type="hidden" name="type" value="{{ food_type }}">
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+
+  <div class="filter-bar">
+    <a href="/discover?type=all&q={{ q|urlencode }}" class="pill {% if food_type == 'all' %}active{% endif %}">All</a>
+    <a href="/discover?type=veg&q={{ q|urlencode }}" class="pill {% if food_type == 'veg' %}active{% endif %}">Veg</a>
+    <a href="/discover?type=non-veg&q={{ q|urlencode }}" class="pill {% if food_type == 'non-veg' %}active{% endif %}">Non-veg</a>
+    <a href="/" class="pill pill-discover">&larr; BiteBuddy recipes</a>
+  </div>
+</section>
+
+{% if error %}
+<p class="error-box">{{ error }}</p>
+
+{% elif recipes %}
+<div class="post-grid">
+  {% for recipe in recipes %}
+  <a href="/discover/{{ recipe.id }}" class="post-card">
+    {% if recipe.image %}
+    <img class="card-image" src="{{ recipe.image }}" alt="" loading="lazy">
+    {% else %}
+    <div class="card-strip {{ 'strip-veg' if recipe.is_veg else 'strip-nonveg' }}">{{ '🥬' if recipe.is_veg else '🍗' }}</div>
+    {% endif %}
+    <div class="card-body">
+      <div class="post-card-top">
+        <h3>{{ recipe.title }}</h3>
+        {% if recipe.is_veg %}
+        <span class="badge badge-veg">Veg</span>
+        {% else %}
+        <span class="badge badge-nonveg">Non-veg</span>
+        {% endif %}
+      </div>
+      <p class="post-meta">
+        {% if recipe.minutes %}{{ recipe.minutes }} min{% endif %}{% if recipe.minutes and recipe.servings %} &middot; {% endif %}{% if recipe.servings %}{{ recipe.servings }} servings{% endif %}
+      </p>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if total_pages > 1 %}
+<nav class="pagination">
+  {% if page > 1 %}
+  <a href="/discover?{{ query_string }}&page={{ page - 1 }}" class="btn">Previous</a>
+  {% endif %}
+  <span>Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}
+  <a href="/discover?{{ query_string }}&page={{ page + 1 }}" class="btn">Next</a>
+  {% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<p class="empty">No recipes found. Try another search.</p>
+{% endif %}
+
+<p class="attribution">
+  Recipes from <a href="https://spoonacular.com/food-api" target="_blank" rel="noopener noreferrer">spoonacular</a>.
+</p>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.title }} - Discover - BiteBuddy{% endblock %}
+
+{% block content %}
+<article>
+  <p class="post-meta"><a href="/discover">&larr; Back to Discover</a></p>
+
+  {% if recipe.image %}
+  <img class="post-image" src="{{ recipe.image }}" alt="{{ recipe.title }}">
+  {% else %}
+  <div class="post-banner {{ 'strip-veg' if recipe.is_veg else 'strip-nonveg' }}">{{ '🥬' if recipe.is_veg else '🍗' }}</div>
+  {% endif %}
+
+  <div class="post-title-row">
+    <h1>{{ recipe.title }}</h1>
+    {% if recipe.is_veg %}
+    <span class="badge badge-veg">Veg</span>
+    {% else %}
+    <span class="badge badge-nonveg">Non-veg</span>
+    {% endif %}
+    <span class="badge badge-from">From spoonacular</span>
+  </div>
+
+  <p class="post-meta">
+    {% if recipe.minutes %}{{ recipe.minutes }} min{% endif %}{% if recipe.minutes and recipe.servings %} &middot; {% endif %}{% if recipe.servings %}{{ recipe.servings }} servings{% endif %}
+  </p>
+
+  <div class="post-body">
+    <section class="panel">
+      <h2>Ingredients</h2>
+      <ul class="chips">
+        {% for item in recipe.ingredients %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Steps</h2>
+      <ol class="steps">
+        {% for step in recipe.steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <p class="source-box">
+    {% if recipe.source_url %}
+    Original recipe: <a href="{{ recipe.source_url }}" target="_blank" rel="noopener noreferrer">{{ recipe.source_name or recipe.source_url }}</a>.
+    {% endif %}
+    Recipe data from <a href="https://spoonacular.com/food-api" target="_blank" rel="noopener noreferrer">spoonacular</a>.
+  </p>
+  <p class="hint">Recipes from Discover can't be liked or commented on.</p>
+</article>
+{% endblock %}
