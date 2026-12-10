@@ -14,3 +14,6 @@ wheels/
 media/avatars/*
 !media/avatars/.gitkeep
 .pytest_cache/
+
+media/recipes/*
+!media/recipes/.gitkeep

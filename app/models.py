@@ -37,6 +37,7 @@ class Post(Base):
   is_veg:Mapped[bool] = mapped_column(Boolean, nullable=False, index=True)
   ingredients:Mapped[str] = mapped_column(Text, nullable=False)
   steps:Mapped[str] = mapped_column(Text, nullable=False)
+  image:Mapped[str | None] = mapped_column(String(255), nullable=True, default=None)
 
   author: Mapped["User"] = relationship(
     back_populates="posts",

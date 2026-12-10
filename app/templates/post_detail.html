@@ -4,7 +4,11 @@
 
 {% block content %}
 <article>
-  <div class="post-banner {{ 'strip-veg' if post.is_veg else 'strip-nonveg' }}">{{ '🥬' if post.is_veg else '🍗' }}</div>
+  {% if post.image %}
+    <img class="post-image" src="/media/recipes/{{ post.image }}" alt="{{ post.title }}">
+      {% else %}
+    <div class="post-banner {{ 'strip-veg' if post.is_veg else 'strip-nonveg' }}">{{ '🥬' if post.is_veg else '🍗' }}</div>
+  {% endif %}
 
   <div class="post-header">
     <div>

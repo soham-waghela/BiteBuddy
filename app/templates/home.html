@@ -33,7 +33,11 @@
 <div class="post-grid">
   {% for post in posts %}
   <a href="/posts/{{ post.id }}" class="post-card">
-    <div class="card-strip {{ 'strip-veg' if post.is_veg else 'strip-nonveg' }}">{{ '🥬' if post.is_veg else '🍗' }}</div>
+    {% if post.image %}
+      <img class="card-image" src="/media/recipes/{{ post.image }}" alt="" loading="lazy">
+        {% else %}
+      <div class="card-strip {{ 'strip-veg' if post.is_veg else 'strip-nonveg' }}">{{ '🥬' if post.is_veg else '🍗' }}</div>
+    {% endif %}
     <div class="card-body">
       <div class="post-card-top">
         <h3>{{ post.title }}</h3>

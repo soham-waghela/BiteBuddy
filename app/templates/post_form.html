@@ -14,7 +14,7 @@
   </ul>
   {% endif %}
 
-  <form method="post" action="{{ action or '/posts/new' }}">
+  <form method="post" action="{{ action or '/posts/new' }}" enctype="multipart/form-data">
     <label for="title">Recipe name</label>
     <input type="text" id="title" name="title" value="{{ title or '' }}" required>
 
@@ -27,6 +27,16 @@
       <input type="radio" name="food_type" value="non-veg" {% if is_veg is defined and not is_veg %}checked{% endif %}>
       Non-veg
     </label>
+
+    <label for="image">Photo (optional)</label>
+    {% if image %}
+    <div class="image-preview">
+      <img src="/media/recipes/{{ image }}" alt="Current photo of this recipe">
+      <label class="radio"><input type="checkbox" name="remove_image" value="1"> Remove this photo</label>
+    </div>
+    {% endif %}
+    <input type="file" id="image" name="image" accept="image/png, image/jpeg, image/webp">
+    <p class="hint">PNG, JPG or WebP, up to 3 MB.{% if image %} Choosing a new file replaces the current one.{% endif %}</p>
 
     <label for="ingredients">Ingredients</label>
     <textarea id="ingredients" name="ingredients" rows="6" required>{{ ingredients or "" }}</textarea>

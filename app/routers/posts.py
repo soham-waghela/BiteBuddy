@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Form, Request, HTTPException
+from fastapi import APIRouter, Depends, Form, Request, HTTPException, File, UploadFile
 from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +11,7 @@ from app.deps import require_user, get_current_user
 from app.models import Post, User, Comment, Like
 from app.schemas import PostForm, CommentForm
 from app.templating import templates
+from app.images import delete_recipe_image, save_recipe_image
 
 
 router = APIRouter()
@@ -41,6 +42,7 @@ async def create_post(
   food_type: str = Form("veg"),
   ingredients: str = Form(""),
   steps: str = Form(""),
+  image: UploadFile | None = File(None),
   current_user: User = Depends(require_user),
   db: AsyncSession = Depends(get_db)
 ):
@@ -71,13 +73,35 @@ async def create_post(
       },
       status_code=400
     )
-    
+
+  filename = None
+  if image != None and image.filename != "" :
+    try:
+      filename = await save_recipe_image(image)
+    except ValueError as e:
+      return templates.TemplateResponse(
+        request,
+        "post_form.html",
+        {
+          "current_user": current_user,
+          "errors": [str(e)],
+          "title": title,
+          "ingredients": ingredients,
+          "steps": steps,
+          "is_veg": is_veg,
+        },
+        status_code=400
+      )
+
+
+
   post = Post(
     author_id=current_user.id, 
     title=form.title, 
     is_veg=form.is_veg, 
     ingredients=form.ingredients, 
-    steps=form.steps
+    steps=form.steps,
+    image=filename
   ) 
 
   db.add(post)
@@ -137,7 +161,8 @@ async def edit_post_page(
       "title": post.title,
       "is_veg": post.is_veg,
       "ingredients": post.ingredients,
-      "steps": post.steps
+      "steps": post.steps,
+      "image": post.image
     }
   )
 
@@ -149,6 +174,8 @@ async def update_post(
   food_type: str = Form("veg"),
   ingredients: str = Form(""),
   steps: str = Form(""),
+  image: UploadFile | None = File(None),
+  remove_image: str = Form(""),
   current_user: User = Depends(require_user),
   db: AsyncSession = Depends(get_db),
 ):
@@ -180,17 +207,51 @@ async def update_post(
         "title": title,
         "is_veg": is_veg,
         "ingredients": ingredients,
-        "steps": steps
+        "steps": steps,
+        "image": post.image
       },
       status_code=400
     )
+
+  old_image = post.image
+  new_image = None
+  if image != None and image.filename != "":
+    try:
+      new_image = await save_recipe_image(image)
+    except ValueError as e:
+      return templates.TemplateResponse(
+        request,
+        "post_form.html",
+        {
+          "current_user": current_user,
+          "errors": [str(e)],
+          "page_title": "Edit recipe",
+          "action": f"/posts/{post.id}/edit",
+          "submit_label": "Save changes",
+          "title": title,
+          "is_veg": is_veg,
+          "ingredients": ingredients,
+          "steps": steps,
+          "image": post.image
+        },
+        status_code=400
+      )
 
   post.title = form.title
   post.is_veg = form.is_veg
   post.ingredients = form.ingredients
   post.steps = form.steps
 
+  if new_image:
+    post.image = new_image
+  elif remove_image:
+    post.image = None
+
   await db.commit()
+
+  if old_image and (new_image or remove_image):
+    delete_recipe_image(old_image)
+
   return RedirectResponse(url=f"/posts/{post.id}", status_code=303)
 
 # DELETE POST
@@ -201,8 +262,10 @@ async def delete_post(
   db: AsyncSession = Depends(get_db)
 ):
   post = await get_owned_post(post_id, current_user, db)
+  filename = post.image
   await db.delete(post)
   await db.commit()
+  delete_recipe_image(filename)
   return RedirectResponse(url="/", status_code=303)
 
 # LIKE POST
