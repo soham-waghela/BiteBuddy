@@ -30,11 +30,11 @@ async def get_owned_post(
   return post
 
 # CREATE POST 
-@router.get("/posts/new")
+@router.get("/posts/new", tags=["CREATE POST"])
 async def new_post_page(request: Request, current_user: User = Depends(require_user)):
   return templates.TemplateResponse(request, "post_form.html", {"current_user": current_user})
 
-@router.post("/posts/new")
+@router.post("/posts/new", tags=["CREATE POST"])
 async def create_post(
   request: Request,
   title: str = Form(""),
@@ -86,7 +86,7 @@ async def create_post(
   return RedirectResponse(url=f"/posts/{post.id}", status_code=303)
 
 # VIEW POSTS
-@router.get("/posts/{post_id}")
+@router.get("/posts/{post_id}", tags=["VIEW POST"])
 async def view_post(
   request: Request,
   post_id: int,
@@ -119,7 +119,7 @@ async def view_post(
   )
 
 # EDIT POST
-@router.get("/posts/{post_id}/edit")
+@router.get("/posts/{post_id}/edit", tags=["UPDATE POST"])
 async def edit_post_page(
   request: Request,
   post_id: int,
@@ -141,7 +141,7 @@ async def edit_post_page(
     }
   )
 
-@router.post("/posts/{post_id}/edit")
+@router.post("/posts/{post_id}/edit", tags=["UPDATE POST"])
 async def update_post(
   request: Request,
   post_id: int,
@@ -194,7 +194,7 @@ async def update_post(
   return RedirectResponse(url=f"/posts/{post.id}", status_code=303)
 
 # DELETE POST
-@router.post("/posts/{post_id}/delete")
+@router.post("/posts/{post_id}/delete", tags=["DELETE POST"])
 async def delete_post(
   post_id: int, 
   current_user: User = Depends(require_user), 
@@ -206,7 +206,7 @@ async def delete_post(
   return RedirectResponse(url="/", status_code=303)
 
 # LIKE POST
-@router.post("/posts/{post_id}/like")
+@router.post("/posts/{post_id}/like", tags=["INTERACTION WITH POST"])
 async def toggle_like(
   post_id: int,
   current_user: User = Depends(require_user),
@@ -232,7 +232,7 @@ async def toggle_like(
   return RedirectResponse(url=f"/posts/{post_id}", status_code=303)
 
 # COMMENT POST
-@router.post("/posts/{post_id}/comments")
+@router.post("/posts/{post_id}/comments", tags=["INTERACTION WITH POST"])
 async def add_comment(
   post_id: int,
   body: str = Form(""),

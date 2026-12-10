@@ -13,7 +13,7 @@ from app.deps import COOKIE_NAME, get_current_user
 from app.schemas import LoginForm
 from app.security import verify_password, create_access_token
 
-router = APIRouter()
+router = APIRouter(tags=["Auth"])
 
 # REGISTRATION
 @router.get("/register")
