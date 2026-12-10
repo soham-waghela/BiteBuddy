@@ -11,11 +11,11 @@ logger = logging.getLogger("bitebuddy.spoonacular")
 
 BASE_URL = "https://api.spoonacular.com"
 PAGE_SIZE = 12
-MAX_PAGE = 76                    # their search allows an offset of at most 900
-CACHE_SECONDS = 50 * 60          # their rule: keep data for 1 hour at most
+MAX_PAGE = 76                    
+CACHE_SECONDS = 50 * 60         
 MAX_CACHE_ENTRIES = 300
 TIMEOUT_SECONDS = 8
-VEG_DIET = "lacto-vegetarian"    # vegetarian without eggs (check the spelling in their Diets list)
+VEG_DIET = "lacto-vegetarian"    
 
 EGG_WORD = re.compile(r"\beggs?\b", re.IGNORECASE)
 
